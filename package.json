@@ -1,0 +1,26 @@
+{
+  "name": "donantes-bdd",
+  "version": "1.0.0",
+  "description": "Pruebas E2E con BDD (Cucumber + Serenity/JS) del Sistema de Gestion de Donantes. Proyecto separado: prueba el sistema desde afuera, por su URL.",
+  "private": true,
+  "scripts": {
+    "preparar": "npm install --no-audit --no-fund && serenity-bdd update",
+    "pretest": "node -e \"require('fs').rmSync('target',{recursive:true,force:true})\"",
+    "test": "cucumber-js",
+    "test:tag": "cucumber-js --tags",
+    "serenity:download": "serenity-bdd update",
+    "serenity:report": "serenity-bdd run --features features",
+    "serenity:open": "start \"\" \"target\\site\\serenity\\index.html\"",
+    "serenity": "npm test & npm run serenity:report && npm run serenity:open"
+  },
+  "devDependencies": {
+    "@cucumber/cucumber": "^13.3.0",
+    "@serenity-js/assertions": "^3.49.0",
+    "@serenity-js/core": "^3.49.0",
+    "@serenity-js/cucumber": "^3.49.0",
+    "@serenity-js/rest": "^3.49.0",
+    "@serenity-js/serenity-bdd": "^3.49.0",
+    "axios": "^1.20.0",
+    "dotenv": "^17.4.2"
+  }
+}
