@@ -11,16 +11,20 @@
     "serenity:download": "serenity-bdd update",
     "serenity:report": "serenity-bdd run --features features",
     "serenity:open": "start \"\" \"target\\site\\serenity\\index.html\"",
-    "serenity": "npm test & npm run serenity:report && npm run serenity:open"
+    "serenity": "npm test & npm run serenity:report && npm run serenity:open",
+    "test:web": "cucumber-js --tags @web"
   },
   "devDependencies": {
     "@cucumber/cucumber": "^13.3.0",
     "@serenity-js/assertions": "^3.49.0",
     "@serenity-js/core": "^3.49.0",
     "@serenity-js/cucumber": "^3.49.0",
+    "@serenity-js/playwright": "^3.49.0",
     "@serenity-js/rest": "^3.49.0",
     "@serenity-js/serenity-bdd": "^3.49.0",
+    "@serenity-js/web": "^3.49.0",
     "axios": "^1.20.0",
-    "dotenv": "^17.4.2"
+    "dotenv": "^17.4.2",
+    "playwright": "^1.50.0"
   }
 }

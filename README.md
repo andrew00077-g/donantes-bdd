@@ -17,6 +17,10 @@ Para probar otro entorno (otra laptop, un servidor) solo se cambia esa URL.
 | Registro desde la app | Registro válido · 3 datos no válidos (edad, grupo sanguíneo, correo) |
 | Colectas móviles | Publicar colecta válida (y cancelarla al final) · rechazar fecha pasada |
 
+## Pruebas de caja negra
+
+En `features/caja_negra` están las pruebas de caja negra (particiones de equivalencia, valores límite y tabla de decisión) sobre la API y sobre el **panel web** (`cn_panel_web.feature`, etiqueta `@web`). Las del panel web se ejecutan en el Google Chrome instalado y guardan **una captura de pantalla por paso** en el reporte Serenity. Necesitan el panel web encendido en `FRONTEND_URL` (por defecto `http://localhost:5173`).
+
 ## Cómo ejecutar
 
 1. Encender el sistema (backend + MySQL) en `http://localhost:3000`.
