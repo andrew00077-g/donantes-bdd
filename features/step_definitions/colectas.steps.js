@@ -3,34 +3,30 @@ const { When, Then } = require('@cucumber/cucumber');
 const { actorCalled, actorInTheSpotlight } = require('@serenity-js/core');
 const { Send, PostRequest, PatchRequest, LastResponse } = require('@serenity-js/rest');
 const { Ensure, equals, isPresent } = require('@serenity-js/assertions');
-
-function fechaRelativa(dias) {
-    const d = new Date();
-    d.setDate(d.getDate() + dias);
-    const mm = String(d.getMonth() + 1).padStart(2, '0');
-    const dd = String(d.getDate()).padStart(2, '0');
-    return `${d.getFullYear()}-${mm}-${dd}`;
-}
+const { fechaRelativa, colectaValida } = require('../support/datos');
 
 const conToken = (world) => ({ headers: { Authorization: `Bearer ${world.token}` } });
+const DIAS = { ayer: -1, hoy: 0, 'mañana': 1 };
 
-When('publica un punto de colecta para {word} de {string} a {string}', async function (dia, inicio, fin) {
-    const dias = { ayer: -1, hoy: 0, mañana: 1 }[dia];
-    const punto = {
-        nombre: 'Colecta de prueba BDD',
-        direccion: 'Plaza 14 de Septiembre, Cochabamba',
-        latitud: -17.3935,
-        longitud: -66.157,
-        fecha: fechaRelativa(dias),
-        hora_inicio: inicio,
-        hora_fin: fin,
-        descripcion: 'Creado por las pruebas automatizadas'
-    };
+async function publicar(world, punto) {
     const personal = actorCalled('Personal del banco');
     await personal.attemptsTo(
-        Send.a(PostRequest.to('/api/colectas').with(punto).using(conToken(this)))
+        Send.a(PostRequest.to('/api/colectas').with(punto).using(conToken(world)))
     );
-    this.idPunto = await personal.answer(LastResponse.body().id_punto);
+    world.idPunto = await personal.answer(LastResponse.body().id_punto);
+}
+
+async function cancelar(world) {
+    await actorCalled('Personal del banco').attemptsTo(
+        Send.a(PatchRequest.to(`/api/colectas/${world.idPunto}/estado`)
+            .with({ estado: 'CANCELADO' })
+            .using(conToken(world))),
+        Ensure.that(LastResponse.status(), equals(200))
+    );
+}
+
+When('publica un punto de colecta para {word} de {string} a {string}', async function (dia, inicio, fin) {
+    await publicar(this, { ...colectaValida(), fecha: fechaRelativa(DIAS[dia]), hora_inicio: inicio, hora_fin: fin });
 });
 
 Then('el punto de colecta queda registrado', async function () {
@@ -41,10 +37,24 @@ Then('el punto de colecta queda registrado', async function () {
 
 // Limpieza: la colecta de prueba se cancela para que no aparezca en la app
 Then('al final cancela el punto de colecta de prueba', async function () {
-    await actorCalled('Personal del banco').attemptsTo(
-        Send.a(PatchRequest.to(`/api/colectas/${this.idPunto}/estado`)
-            .with({ estado: 'CANCELADO' })
-            .using(conToken(this))),
-        Ensure.that(LastResponse.status(), equals(200))
-    );
+    await cancelar(this);
+});
+
+// ----- Caja negra -----
+
+// Valores especiales: "ayer/hoy/mañana" para la fecha y "N caracteres" para textos
+function resolverValor(campo, valor) {
+    if (campo === 'fecha' && valor in DIAS) return fechaRelativa(DIAS[valor]);
+    const largo = /^(\d+) caracteres$/.exec(valor);
+    if (largo) return 'C'.repeat(Number(largo[1]));
+    if (campo === 'latitud' || campo === 'longitud') return Number(valor);
+    return valor;
+}
+
+When('publica un punto de colecta con {word} igual a {string}', async function (campo, valor) {
+    await publicar(this, { ...colectaValida(), [campo]: resolverValor(campo, valor) });
+});
+
+Then('si la colecta se creó, se cancela', async function () {
+    if (this.idPunto) await cancelar(this);
 });
