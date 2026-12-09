@@ -36,3 +36,12 @@ When(/^un donante se registra con correo (válido|inválido), grupo (válido|inv
             fecha_nacimiento: fechaNacimientoParaEdad(Number(edad))
         });
     });
+
+When(/^un donante se registra con correo (válido|inválido) y (\d+) años$/, async function (correo, edad) {
+    const base = donanteValido();
+    await registrar({
+        ...base,
+        email: correo === 'válido' ? base.email : 'correo-malo',
+        fecha_nacimiento: fechaNacimientoParaEdad(Number(edad))
+    });
+});

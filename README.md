@@ -8,14 +8,14 @@ Para probar otro entorno (otra laptop, un servidor) solo se cambia esa URL.
 - **Serenity/JS** (patrón Screenplay + `@serenity-js/rest`) y reporte **Serenity BDD**
 - **Jenkins** con `Jenkinsfile`
 
-## Escenarios
+## Escenarios (15 pruebas de caja negra)
 
-| Característica | Escenarios |
-|---|---|
-| Disponibilidad del sistema | El API Gateway responde y está en línea |
-| Inicio de sesión del personal | Credenciales válidas · contraseña incorrecta · campos vacíos · acceso sin token |
-| Registro desde la app | Registro válido · 3 datos no válidos (edad, grupo sanguíneo, correo) |
-| Colectas móviles | Publicar colecta válida (y cancelarla al final) · rechazar fecha pasada |
+| Archivo | Técnica | Casos |
+|---|---|---|
+| `cn_panel_web.feature` (en Chrome, con capturas) | Particiones y valores límite | CN-W01 a CN-W06: login válido, contraseña incorrecta, usuario inexistente, colecta sin mapa, horario 09:00-09:00 y 09:00-09:01 |
+| `cn_registro.feature` | Valores límite | CN-01 a CN-04: edad 17, 18, 60 y 61 años |
+| `cn_registro.feature` | Tabla de decisión | TD-R1 a TD-R4: correo (válido/inválido) × edad (válida/inválida) |
+| `cn_login.feature` | Particiones | CN-05: lista de donantes sin token |
 
 ## Pruebas de caja negra
 
